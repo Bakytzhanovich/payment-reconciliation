@@ -1,0 +1,62 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Client {
+  id    String @id @default(uuid())
+  name  String
+  iin   String?
+  bin   String?
+  invoices Invoice[]
+}
+
+model Invoice {
+  id         String @id @default(uuid())
+  clientId   String
+  client     Client @relation(fields: [clientId], references: [id])
+  amount     Float
+  currency   String
+  dueDate    DateTime
+  status     String // PENDING, PARTIAL, PAID
+  createdAt  DateTime @default(now())
+  allocations PaymentAllocation[]
+}
+
+model BankTransaction {
+  id            String @id // This will be tx_id from CSV
+  date          DateTime
+  amount        Float
+  currency      String
+  senderName    String
+  senderIin     String?
+  purposeText   String
+  status        String // UNMATCHED, NEEDS_REVIEW, MATCHED
+  candidateMatches String? // JSON string of Array<{invoiceId: string, score: number, reasons: string[]}>
+  allocations   PaymentAllocation[]
+}
+
+model PaymentAllocation {
+  id             String @id @default(uuid())
+  transactionId  String
+  transaction    BankTransaction @relation(fields: [transactionId], references: [id])
+  invoiceId      String
+  invoice        Invoice @relation(fields: [invoiceId], references: [id])
+  allocatedAmount Float
+  createdAt      DateTime @default(now())
+}
+
+model AuditLog {
+  id         String @id @default(uuid())
+  operatorId String
+  action     String
+  details    String // JSON string
+  createdAt  DateTime @default(now())
+}

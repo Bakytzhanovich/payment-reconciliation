@@ -1,0 +1,4 @@
+tx_id,date,amount,currency,sender_name,sender_iin,purpose_text
+TX_AUTO,2024-04-10,120.00,USD,Indie Developer,111222333444,Payment for INV-301
+TX_REVIEW,2024-05-01,1500.50,USD,Tech Corp LLC,123456789012,Monthly service
+TX_UNKNOWN,2024-05-10,500.00,USD,Random Person,,Gift
